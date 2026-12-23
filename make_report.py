@@ -225,7 +225,7 @@ def main():
     story.append(pic('03_targeting','实际舍弃组相对等频置换的同组超额变化。正值表示实际被舍弃的方向更常出现候选替代事件。'))
     story.append(note('均值比较中，全开微调模型的同组超额变化为 '+fmt(m['hard','net_enrichment']['mean'],2,True)+' 个百分点，'+concordance(m['hard','net_enrichment'])+'。候选替代事件同时受到判别边界、激活尺度和非线性的影响。'))
     story.append(detail(p,'联合干预与加性参照',[(x+' · '+w,(level,'L',k)) for x,level in [('置零','hard'),('衰减','mild')] for w,k in [('实际超额','excess_actual'),('加性参照','excess_additive'),('两者之差','beyond_additive'),('实际选组相对置换','net_enrichment')]]))
-    story.append(links(out,[('初始设计',selection/'预实验方案.md'),('对照设计',selection/'原始模型与加性对照.md'),('联合干预明细',sd/'test_pairs.csv')]))
+    story.append(links(out,[('初始设计',selection/('PROTOCOL.md' if PACKAGED else '预实验方案.md')),('对照设计',selection/('BASELINE.md' if PACKAGED else '原始模型与加性对照.md')),('联合干预明细',sd/'test_pairs.csv')]))
     story.append(first(4,'让网络从头适应输入门控，测试表现是否改善？','route'))
     story.append(pic('05_gate','同一输入完整送入残差分支，跳连按门值保留 A 或 B。固定半通道与输入门控均逐图匹配原跳连的二范数。'))
     story.append('<p>每个种子共用主干初值、样本次序和增强，三个条件均训练 100 轮。测试与训练准确率都在末轮、关闭数据增强的评估模式下测量。训练减测试的单位是百分点。训练拟合下降也能缩小这个差距。</p>')

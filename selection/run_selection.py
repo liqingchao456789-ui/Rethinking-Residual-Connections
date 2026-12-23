@@ -10,7 +10,13 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 SEEDS = (23,41,67)
-PROTOCOLS = ('预实验方案.md','校准对照方案.md','原始模型与加性对照.md')
+# Keep archive paths portable. Restore the original names when staging the
+# research scripts, since their frozen manifests identify files by basename.
+PROTOCOLS = {
+    'PROTOCOL.md': '预实验方案.md',
+    'CALIBRATION.md': '校准对照方案.md',
+    'BASELINE.md': '原始模型与加性对照.md',
+}
 JOBS = (
     ('extract.py','dev'), ('selector.py',), ('extract.py','test'), ('summarize.py','both'),
     ('calibrated.py','all'), ('bn_stats.py','both'),
@@ -39,8 +45,8 @@ def prepare(archive,bases,work):
         raise SystemExit('Keep Python assertions enabled.')
     if work.resolve() in (HERE.resolve(),(HERE/'reference').resolve()):
         raise SystemExit('Choose a separate work directory.')
-    for name in PROTOCOLS:
-        protect(work/name,(HERE/name).read_bytes())
+    for source,name in PROTOCOLS.items():
+        protect(work/name,(HERE/source).read_bytes())
     for file in sorted((HERE/'src').glob('*.py')):
         protect(work/'src'/file.name,file.read_bytes())
     # An independent full run has different weight hashes. Lock its own inputs on first use.

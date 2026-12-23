@@ -94,7 +94,7 @@ $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 
 如果分别屏蔽跳连与分支入口都能维持正确分类，同时屏蔽才出错，就记录为一次候选替代事件。只考察原先判对的图像，屏蔽同组时的事件发生率为 11.96%，屏蔽不同组时为 7.32%。按输入选择舍弃组时，这两种事件的频率差比等频随机置换低 0.93 个百分点。由此不能将选组收益解释为门控优先删除了可替代的特征。
 
-[干预设计](selection/预实验方案.md) · [双路径对照](selection/reference/tables/test_paired.csv) · [校准对照](selection/reference/tables/test_calibration.csv)
+[干预设计](selection/PROTOCOL.md) · [双路径对照](selection/reference/tables/test_paired.csv) · [校准对照](selection/reference/tables/test_calibration.csv)
 
 ### 从头学习门控能否改善泛化
 
