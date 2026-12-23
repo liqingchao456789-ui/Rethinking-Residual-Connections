@@ -1,0 +1,125 @@
+# 复现指南
+
+[返回首页](../README.md) · [实验设计](METHODS.md) · [Colab 笔记本](../notebooks/Colab.ipynb)
+
+## 选一条路径
+
+| 想要核对的内容 | 命令 | 需要什么 |
+|---|---|---|
+| 文件完整性 | `python reproduce.py check` | Python 3.11+ 标准库 |
+| 论文中的主要数值 | `python reproduce.py verify` | CPU、NumPy、SciPy |
+| 模型前向、反向与冻结策略 | `python reproduce.py smoke` | CPU、PyTorch、NumPy |
+| 用随包表格重绘 14 张图 | `python reproduce.py figures --reference` | Matplotlib、SciPy、NumPy、中文字体 |
+| 从零复现四组对照 | `python reproduce.py all --no-plots` | CUDA 环境、官方 CIFAR-10 二进制包 |
+| 从零复现主实验与分层冻结 | `python reproduce.py all --with-freeze --no-plots` | 同上，另需补充实验的训练时间和存储空间 |
+
+提交 ZIP 和 GitHub 标签 `v1.0.0` 使用同一份源文件。请先解压，再进入含 `reproduce.py` 的目录。以下示例使用 `python`，在 macOS 或 Linux 上可按安装方式换成 `python3`。不要加 `-O`，实验用断言核对数据、冻结参数、顺序和模型状态。
+
+## 1　只用 CPU 复算
+
+建议在新环境中安装依赖。以下命令适用于 macOS 或 Linux。
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-analysis.txt
+python reproduce.py check
+python reproduce.py verify
+```
+
+预期出现分层冻结核对通过、验证集 348 项和测试集 312 项核对通过。测试集最后一行应约为 `Q(Z) - Q(H) = +14.139 [+13.969, +14.303] pp`。数值比较的绝对容差为 `1e-8`。代码会先检查发布文件的 SHA-256，再对每项统计量及其上下界进行交叉核验。若自行修改了代码，可在另一份干净副本中核验，或用 `python src/records.py` 单独运行统计程序。
+
+重画全部图表或检查训练路径时再安装完整依赖。
+
+```bash
+python -m pip install -r requirements.txt
+python reproduce.py smoke
+python reproduce.py figures --reference
+```
+
+`replayed/` 中会生成重算的区间、逐组与效应表、分层冻结汇总、PNG、PDF 和合并图册。原始记录保留在 `reference/`。重绘使用已汇总的完整表格，避免把缺少逐图信息的互换或几何量混入数值重算。
+
+## 2　从零训练
+
+推荐打开 [Colab 笔记本](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.0.0/notebooks/Colab.ipynb)。默认先做核验。完整训练需选择合适的 GPU，勾选 `TRAIN`，需要分层冻结时再勾选 `FREEZING`。课程阅读者只运行核验即可查看原始结果。
+
+命令行也可独立运行。请保留与 CUDA 配套的 PyTorch，先确认设备。
+
+```bash
+python -m pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.get_device_name())"
+python reproduce.py all --with-freeze --no-plots
+python reproduce.py figures
+```
+
+训练脚本继承了原实验的设备检查，接受 A100 40 GB 或 L4 24 GB。两者上的训练轨迹可能不同。主实验只用一个训练种子时会得到 16 个终点，触发扩展后为 48 个。原始三种子路线需要 3 × 100 轮全网训练、6 × 10 轮掩码适应，以及 48 × 10 轮分叉训练。另有干扰推理、BN 校准和独立复核。分层冻结会额外训练 36 条各 10 轮的路径。建议预留数 GB 可用空间。
+
+### 数据来源和手动导入
+
+默认从[多伦多大学 CIFAR-10 数据页](https://www.cs.toronto.edu/~kriz/cifar.html)对应的[官方二进制存档](https://cave.cs.toronto.edu/kriz/cifar-10-binary.tar.gz)获取数据。使用 `cifar-10-binary.tar.gz` 的压缩原件，大小 170,052,171 字节，SHA-256 为
+
+```text
+c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd
+```
+
+如遇网络限速、代理不支持分段下载，或已保存该文件，可将其放入项目根目录，或执行以下命令。使用真实文件路径替换示例路径。
+
+```bash
+python reproduce.py data --archive "/path/to/cifar-10-binary.tar.gz"
+```
+
+命令会核对摘要并复制到项目根目录。如果根目录已有同名但摘要不符的文件，请先检查并将其移开，以免覆盖。仓库与课程 ZIP 不分发 CIFAR-10 原图或训练权重。
+
+### 分阶段执行
+
+以下命令与整套运行共用同一批训练程序。若之前已经执行 `all`，无需再次从第一步开始。
+
+```bash
+python reproduce.py prepare
+python reproduce.py pilot
+python reproduce.py expand
+python reproduce.py test
+python reproduce.py swap --device auto
+python reproduce.py audit
+python reproduce.py analyze
+python reproduce.py freeze
+python reproduce.py figures
+```
+
+| 阶段 | 产物和检查 |
+|---|---|
+| `prepare` | `base/` 下的三个基础模型、`inputs/` 的六个父模型、掩码、配对索引与摘要，适应曲线在 `parent_logs/` |
+| `pilot` | 种子 23 的 16 个终点及 `results/23/validation/decision.json` |
+| `expand` | 根据验证集规则加入 41 和 67，或保留 23。三个种子的基础模型与父模型沿用事先构建的输入集 |
+| `test` | 将模型和验证决策摘要固定到 `frozen.json`，随后读取测试图像 |
+| `swap` | 验证集分支互换，含 0 和 352 批下游 BN 校准数据，写在各自的 `splice/` 中 |
+| `audit` | 用 CPU 检查训练轨迹、各阶段权重、冻结区、配对和抽样预测，输出 `tables/种子号/` |
+| `analyze` | 基于新运行的逐图输出生成 `tables/核心结果.csv` 和 `tables/核心对比.csv`。若互换已完成，将同时生成其统计表 |
+| `freeze` | 另起六种训练或校准条件，单独输出 `freeze/summary.csv`、`freeze/by_seed.csv` 和预测正确性记录 |
+| `figures` | 从本次运行的表格绘制 `figures/` 和根目录下的 `跳连四组对照图册.pdf`。需要先完成互换及分析 |
+
+`swap` 支持 `cuda`、`mps` 与 `cpu`。自动模式依次选择 CUDA、MPS 或 CPU。追溯原始设备分工时，可以将训练产物转移到 Mac 再运行 `swap --device mps`。显卡选项只影响互换环节。原始 100 轮基础训练使用 A100。历史父模型中，种子 23 来自 A100，种子 41、67 来自 L4。主实验分叉训练与大批量干扰使用 A100，分层冻结分叉训练使用 L4。统一脚本也允许在同一受支持的设备上走完全部阶段。
+
+随包文件使用英文名以便跨平台解压。[paper_results.csv](../reference/tables/paper_results.csv) 对应新运行的 `核心结果.csv`，[paper_contrasts.csv](../reference/tables/paper_contrasts.csv) 对应 `核心对比.csv`。各表保留中文表头，CSV 使用带 BOM 的 UTF-8 编码。
+
+## 3　续跑和自检
+
+- `python reproduce.py prepare --seeds 23` 可先训练指定基础模型和两个父模型，之后执行 `prepare --seeds 41 67` 补齐。三组完成后才会生成完整的 `inputs/checks.json`。其余阶段使用这份固定清单。
+- 100 轮训练会保存 `restart*.pt`。掩码适应以单个父模型为完成单位。主实验按已校验的模型和推理条件续跑。中断后保持环境与源代码一致，重跑相应命令即可。若需要重新生成全部权重，请使用新解压的目录。
+- 已有可信的完整 `inputs/` 时，可以在干净副本里执行 `python reproduce.py reuse "/path/to/inputs"`，再执行 `python reproduce.py all --no-plots`。该选项用于延续既有运行，首次完整训练无需提供任何检查点。
+- `python tests/check_parents.py` 从真实基础模型和训练图像重新配对，核验六个父模型及 24 组零步验证表现。需要 `base/`、`inputs/` 和官方数据包。CPU 重算的容差与训练起点检查一致。
+- 三种子原始推理文件齐备后，可用 `python src/records.py --export results --output records` 导出这次运行的紧凑记录。新运行的统计应与论文比较，不会自动覆盖 `reference/`。
+
+Colab 运行时会回收临时文件。笔记本最后一格的 `summary` 下载表格和图册，`resume` 额外保存模型、日志、预测及中间状态。恢复前解压到同版项目根目录，并再次提供官方数据包。训练负载较大时建议按阶段保存。
+
+## 4　环境与字体
+
+| 环节 | 原运行记录 |
+|---|---|
+| 主实验训练与干扰 | Python 3.13.18，PyTorch 2.14.1+cu130，CUDA 13.0，cuDNN 92400，NumPy 2.4.6，A100-SXM4-40GB |
+| 本地模型核验与互换 | macOS，Python 3.13，PyTorch 2.16.0，NumPy 2.5.5，CPU 和 MPS |
+| 统计与作图 | Python 3.13.13，NumPy 2.5.5，SciPy 1.18.1，Matplotlib 3.11.2 |
+
+依赖清单给出安装范围。表中记录了原始环境，未逐一验证范围内的每种组合。固定了数据划分、顺序、增强和随机种子，GPU 型号、软件版本及浮点归约仍可能改变最终权重、通道配对或验证集决策。原始数值复核请使用 `verify`。
+
+绘图时若没有找到中文字体，可以设置 `Q20_FONT` 指向支持中文的字体文件，再运行 `figures`。Linux 示例为 `export Q20_FONT=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`。也可以直接阅读已嵌入字形的[参考图册](../reference/figures/atlas.pdf)。

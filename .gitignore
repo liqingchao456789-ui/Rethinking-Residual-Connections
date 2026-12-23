@@ -1,0 +1,33 @@
+# Local runs, archives and model weights
+/base/
+/parent_logs/
+/inputs/
+/logs/
+/results/
+/tables/
+/figures/
+/freeze/
+/replayed/
+/records/
+/frozen.json
+/Q20_*.zip
+/跳连四组对照图册.pdf
+/cifar10.*.part
+/official_merged.tar.gz
+/cifar-10-binary.tar.gz
+*.pt
+*.pth
+*.tmp
+*.zip
+*.log
+# Virtual environments and editor state
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
