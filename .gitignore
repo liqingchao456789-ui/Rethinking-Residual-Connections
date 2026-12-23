@@ -38,3 +38,16 @@ __pycache__/
 /routing/records/
 /routing/tables/
 /routing/figures/
+/selection/work/
+/selection/replayed/
+/branch_bn/runs/
+/branch_bn/records/
+/branch_bn/probes/
+/branch_bn/tables/
+/branch_bn/replayed/
+/supplemental_core/
+/.cifar-download-*/
+
+/decorrelation/runs/
+/decorrelation/records/
+/decorrelation/tables/
