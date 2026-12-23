@@ -31,3 +31,10 @@ __pycache__/
 .vscode/
 .env
 .env.*
+
+# End-to-end reruns
+/routing/runs/
+/routing/replayed/
+/routing/records/
+/routing/tables/
+/routing/figures/
