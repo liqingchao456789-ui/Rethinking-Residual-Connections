@@ -62,8 +62,25 @@ def dataset(archive=None):
         from cifar import fetch_and_check
         try:
             fetch_and_check(ROOT)
-        except Exception as exc:
-            raise SystemExit("CIFAR download failed. See docs/REPRODUCE.md and run data --archive FILE.") from exc
+        except Exception as first_error:
+            # Some networks or caches reject byte ranges. Check one bounded whole-file response.
+            import urllib.request
+            url = "https://cave.cs.toronto.edu/kriz/cifar-10-binary.tar.gz"
+            print("Range request failed. Trying the official whole archive once.", type(first_error).__name__)
+            try:
+                with tempfile.TemporaryDirectory(prefix=".cifar-download-", dir=ROOT) as temp:
+                    candidate = Path(temp) / CIFAR.name
+                    with urllib.request.urlopen(url, timeout=65) as stream, candidate.open("wb") as dest:
+                        for _ in range(164):
+                            data = stream.read(1024 * 1024)
+                            if not data:
+                                break
+                            dest.write(data)
+                    if candidate.stat().st_size != 170052171 or sha(candidate) != CIFAR_SHA:
+                        raise ValueError("The response is not the official CIFAR-10 binary archive.")
+                    candidate.replace(CIFAR)
+            except Exception as exc:
+                raise SystemExit("CIFAR download failed. See docs/REPRODUCE.md and run data --archive FILE.") from exc
     file_ok(CIFAR, CIFAR_SHA)
     print("PASS CIFAR-10 binary archive, SHA-256 verified.", flush=True)
 
@@ -162,7 +179,7 @@ def main():
     sub = ap.add_subparsers(dest="job", required=True)
     for cmd, doc in [
         ("check", "verify source and reference file hashes with Python alone"),
-        ("verify", "replay 660 paired estimates on CPU using the published image records"),
+        ("verify", "replay the main study and all follow-ups on CPU"),
         ("smoke", "run CPU model and optimizer tests on synthetic batches"),
         ("freeze", "separate N/B/F/C/D/J controls on the prepared parents"),
         ("pilot", "train and validate 16 conditions at seed 23, given prepared parents"),
@@ -186,11 +203,12 @@ def main():
             p.add_argument("inputs", type=Path)
         if cmd in ("swap", "all"):
             p.add_argument("--device", choices=("cuda", "mps", "cpu", "auto"), default="auto",
-                           help="branch exchange device only")
+                           help="evaluation only (swap and follow-ups), training uses CUDA")
         if cmd == "figures":
             p.add_argument("--reference", action="store_true", help="use the published tables")
         if cmd == "all":
             p.add_argument("--with-freeze", action="store_true", help="also run the separate six-policy study")
+            p.add_argument("--with-followups", action="store_true", help="also run frozen selection, BN controls, matched training and decorrelation")
             p.add_argument("--no-plots", action="store_true", help="postpone CJK figure rendering")
     args = ap.parse_args()
     job = args.job
@@ -200,9 +218,11 @@ def main():
         check()
         call("src/test_analysis.py")
         call("src/freeze_records.py")
-        return call("src/records.py")
+        call("src/records.py")
+        return call("followups.py", "verify")
     if job == "smoke":
-        return call("tests/smoke.py")
+        call("tests/smoke.py")
+        return call("followups.py", "smoke")
     if job == "figures":
         return call("src/figures.py", reference=args.reference)
     if job == "reuse":
@@ -245,8 +265,12 @@ def main():
         analysis(seeds)
     if job == "all" and args.with_freeze:
         freezing()
+    if job == "all" and args.with_followups:
+        call("followups.py", "all", "--device", args.device)
     if job == "all" and not args.no_plots:
         call("src/figures.py")
+        if args.with_followups:
+            call("followups.py", "figures")
 
 
 if __name__ == "__main__":

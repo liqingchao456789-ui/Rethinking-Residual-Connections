@@ -1,0 +1,22 @@
+{
+  "hashes": {
+    "BASE": "02154f5e620721c2da4b949fa8e51317ef55d1b9f8babb9e0c794c9a7cdfc542"
+  },
+  "device": "mps",
+  "split": "test",
+  "n": 10000,
+  "seed": 23,
+  "files": {
+    "records/23_BASE_test.npz": "ac38b7879ea189b7345c630a82832ef6bd0793cf7b039bad608596ee11df037a"
+  },
+  "checked": {
+    "cpu_max_abs": 9.5367431640625e-06
+  },
+  "end_utc": "2026-12-23T17:17:00+00:00",
+  "code": {
+    "baseline.py": "9e7f7d2818188ad60243f18c20c4d6f634e9ce4c18752a5e964492d7d2a73d15",
+    "frozen.py": "357d8e77fa823693ce9ed83e80925da69d0e3f6a30773544701938958e3240b2",
+    "selector.py": "5128cd9f9dc9e1f9eabeaace319d16343042e674ddebf64937b39ade59b60f20",
+    "common.py": "693091ba39dea1fe31ae446d689900b5a5b1b6fd0cb58bc996f6bc5ce3fd9c4c"
+  }
+}

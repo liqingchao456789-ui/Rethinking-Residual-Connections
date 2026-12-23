@@ -1,0 +1,51 @@
+{
+ "environment": {
+  "seed": 41,
+  "device": "NVIDIA A100-SXM4-40GB",
+  "memory_GiB": 39.4935302734375,
+  "torch": "2.14.1+cu130",
+  "python": "3.13.18",
+  "numpy": "2.4.6",
+  "cuda": "13.0",
+  "cudnn": 92400,
+  "precision": "float32 TF32 off",
+  "driver": "name, memory.total [MiB], driver_version\nNVIDIA A100-SXM4-40GB, 40960 MiB, 580.82.07",
+  "input_manifest": "7506c55af0066d926b456141b380279ca99d4bb4fda4231fedfec95fcbfbb0b4",
+  "utc": "2026-12-23T20:39:48.261864+00:00",
+  "code": {
+   "analyze.py": "9ccdff5ce109b9d7086238fdcd7e5a6119050d3c28abdd15b92163d96495f627",
+   "cifar.py": "49ed7e8259c36e9147eae3402dacbe0b7f8528ff696d0a0ecdc87c8149234e3c",
+   "curves.py": "2eade800fd69f8713c22c51aa204cc7c3ab23b58816665e5c0fe91d1ceff7a20",
+   "decide.py": "0575c92e6c0cee5206594b7924040103510079605dc7d5a1ab90bc9e1480ff02",
+   "donors.py": "7842e9022f40d0ba337aecc478910f80ca14689275b4a725a9a2f01ddf1df15e",
+   "figures.py": "6ec8e3bb7cd5e66e195f673cf9411b0955290df7811abbd1993b9660e7b6264f",
+   "freeze_records.py": "f1936131305409754d91cae61a263d5e21a56065319155d87741ade64c6f99a2",
+   "freezing.py": "835768baf9aa6fdbe26a6088d2e1c6801a150914aae6b9546d1779a57eb5b9a1",
+   "inference.py": "73ca3ee7ceb328d6efd01f136bb59a5eed3c880b1af9bf160a93128b9259b305",
+   "lib.py": "a8a10f6470add8f2f104c00e9bf62d045da4924e7c161f8b103d2a2afd2b659d",
+   "network.py": "c829535fa423c4d7d70bbddf81f09d35256e2dc1305b798341cbb646ddf93f2d",
+   "paper_tables.py": "480f975fc375ea135ca014597bb1dae3b26ba302327aa5b0bd79b9d962438c78",
+   "parents.py": "18c9ff7a8c303d451f47a2f6d9cb176fd02d78ff0dce24965994466e49c07de9",
+   "probe.py": "52f9865898fc982d55034f1fe1d0dfc99a421f86a5a90fdc73b3d4e0b9ea4c17",
+   "records.py": "126ae353b2bd9024b7d8f448ea0448ee8951264d9c683ff8e5bfbc6291f39885",
+   "run.py": "3386115e4422cbdd19e1149de5f2d3fd51c45cc469daa7a7a1d389809175f13f",
+   "splice_stats.py": "57e4f7dec72afcb54ed6d533797365935b315d9cc16db430976ff9e0ba6cba58",
+   "steps.py": "6a5e0c51ef1210846620a416a99283e5efd32d03b9e3351435d7acf6ad99da75",
+   "swap.py": "59a0a4e1994b65d48d283ba8d5b5bee7cb16d94b5fb39d1320b33b91629b4a10",
+   "test_analysis.py": "257156efcbb5bf631d0909d18b8a7e6fb043373dd5a563fb229ba3095048f21b",
+   "test_design.py": "2298b3618b3d3f61742ef869e49e1ff9092948e9e9beac785cdb0b5ebd6b31ff",
+   "train.py": "90ff7090c1fa21a68b7aa76894964ed00f003db1818b6b2992abf34a307fa50e",
+   "validate_probe.py": "76e004365db5182ddf9ede86971113c4fea238aa819f4da4adceb5f705e5dcc2",
+   "validate_train.py": "1fb927f2570c52e1557fc481de446c423105b8c0ba85b403f3d72a58004ef0a2"
+  }
+ },
+ "source": {
+  "train_bn.py": "3977c6f9c7e4ea9384155a9cc26da956caa8ec50a7dd898a248117563248b0ba",
+  "PROTOCOL.md": "307112e2ab72b19918de32e1e6d296254f9737f434a6c41ffadab71e60b58aef"
+ },
+ "seed": 41,
+ "policy": "D_BN",
+ "branch_params": false,
+ "branch_train_bn": true,
+ "downstream_train": true
+}

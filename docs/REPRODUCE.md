@@ -1,6 +1,6 @@
 # 复现指南
 
-[返回首页](../README.md) · [实验设计](METHODS.md) · [Colab 笔记本](../notebooks/Colab.ipynb)
+[返回首页](../README.md) · [实验设计](METHODS.md) · [后续实验](FOLLOWUPS.md) · [Colab 笔记本](../notebooks/Colab.ipynb)
 
 ## 选一条路径
 
@@ -8,12 +8,14 @@
 |---|---|---|
 | 文件完整性 | `python reproduce.py check` | Python 3.11+ 标准库 |
 | 论文中的主要数值 | `python reproduce.py verify` | CPU、NumPy、SciPy |
-| 模型前向、反向与冻结策略 | `python reproduce.py smoke` | CPU、PyTorch、NumPy |
+| 模型前向、反向与冻结策略 | `python reproduce.py smoke` | CPU、PyTorch、NumPy 和 SciPy |
 | 用随包表格重绘 14 张图 | `python reproduce.py figures --reference` | Matplotlib、SciPy、NumPy、中文字体 |
+| 重绘后续实验的 13 张图 | `python followups.py figures --reference` | Matplotlib、SciPy、NumPy、中文字体 |
 | 从零复现四组对照 | `python reproduce.py all --no-plots` | CUDA 环境、官方 CIFAR-10 二进制包 |
 | 从零复现主实验与分层冻结 | `python reproduce.py all --with-freeze --no-plots` | 同上，另需补充实验的训练时间和存储空间 |
+| 从零复现全部论文实验 | `python reproduce.py all --with-freeze --with-followups --no-plots` | 同上，另需 24 条微调路径、9 次全网训练、18 条去相关对照和后续推理 |
 
-提交 ZIP 和 GitHub 标签 `v1.0.0` 使用同一份源文件。请先解压，再进入含 `reproduce.py` 的目录。以下示例使用 `python`，在 macOS 或 Linux 上可按安装方式换成 `python3`。不要加 `-O`，实验用断言核对数据、冻结参数、顺序和模型状态。
+提交 ZIP 和 GitHub 标签 `v1.1.0` 使用同一份源文件。请先解压，再进入含 `reproduce.py` 的目录。以下示例使用 `python`，在 macOS 或 Linux 上可按安装方式换成 `python3`。不要加 `-O`，实验用断言核对数据、冻结参数、顺序和模型状态。
 
 ## 1　只用 CPU 复算
 
@@ -27,7 +29,7 @@ python reproduce.py check
 python reproduce.py verify
 ```
 
-预期出现分层冻结核对通过、验证集 348 项和测试集 312 项核对通过。测试集最后一行应约为 `Q(Z) - Q(H) = +14.139 [+13.969, +14.303] pp`。数值比较的绝对容差为 `1e-8`。代码会先检查发布文件的 SHA-256，再对每项统计量及其上下界进行交叉核验。若自行修改了代码，可在另一份干净副本中核验，或用 `python src/records.py` 单独运行统计程序。
+预期出现分层冻结核对通过、验证集 348 项和测试集 312 项核对通过。主实验的测试集摘要应约为 `Q(Z) - Q(H) = +14.139 [+13.969, +14.303] pp`。另将执行冻结选组、分支 BN、端到端选组与去相关续训的 CPU 复算。主实验数值比较的绝对容差为 `1e-8`。代码会先检查发布文件的 SHA-256，再对每项统计量及其上下界进行交叉核验。若自行修改了代码，可在另一份干净副本中核验，或用 `python src/records.py` 单独运行统计程序。
 
 重画全部图表或检查训练路径时再安装完整依赖。
 
@@ -35,24 +37,26 @@ python reproduce.py verify
 python -m pip install -r requirements.txt
 python reproduce.py smoke
 python reproduce.py figures --reference
+python followups.py figures --reference
 ```
 
 `replayed/` 中会生成重算的区间、逐组与效应表、分层冻结汇总、PNG、PDF 和合并图册。原始记录保留在 `reference/`。重绘使用已汇总的完整表格，避免把缺少逐图信息的互换或几何量混入数值重算。
 
 ## 2　从零训练
 
-推荐打开 [Colab 笔记本](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.0.0/notebooks/Colab.ipynb)。默认先做核验。完整训练需选择合适的 GPU，勾选 `TRAIN`，需要分层冻结时再勾选 `FREEZING`。课程阅读者只运行核验即可查看原始结果。
+推荐打开 [Colab 笔记本](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.1.0/notebooks/Colab.ipynb)。默认先做核验。完整训练需选择合适的 GPU，勾选 `TRAIN`，需要分层冻结时再勾选 `FREEZING`。勾选 `FOLLOWUPS` 追加冻结选组、分支 BN、端到端训练和去相关续训。三个开关均选中即可重训全文实验。仅核对原始统计量时无需申请 GPU。
 
 命令行也可独立运行。请保留与 CUDA 配套的 PyTorch，先确认设备。
 
 ```bash
 python -m pip install -r requirements.txt
 python -c "import torch; print(torch.__version__, torch.cuda.get_device_name())"
-python reproduce.py all --with-freeze --no-plots
+python reproduce.py all --with-freeze --with-followups --no-plots
 python reproduce.py figures
+python followups.py figures
 ```
 
-训练脚本继承了原实验的设备检查，接受 A100 40 GB 或 L4 24 GB。两者上的训练轨迹可能不同。主实验只用一个训练种子时会得到 16 个终点，触发扩展后为 48 个。原始三种子路线需要 3 × 100 轮全网训练、6 × 10 轮掩码适应，以及 48 × 10 轮分叉训练。另有干扰推理、BN 校准和独立复核。分层冻结会额外训练 36 条各 10 轮的路径。建议预留数 GB 可用空间。
+训练脚本继承了原实验的设备检查，接受 A100 40 GB 或 L4 24 GB。两者上的训练轨迹可能不同。主实验只用一个训练种子时会得到 16 个终点，触发扩展后为 48 个。原始三种子路线需要 3 × 100 轮全网训练、6 × 10 轮掩码适应，以及 48 × 10 轮分叉训练。另有干扰推理、BN 校准和独立复核。分层冻结会额外训练 36 条各 10 轮的路径。本版另有 24 × 10 轮分支归一化对照、9 × 100 轮配对训练及 18 × 10 轮去相关对照。需为权重、训练记录和中间特征预留存储空间，建议至少 8 GB。
 
 ### 数据来源和手动导入
 
@@ -62,7 +66,7 @@ python reproduce.py figures
 c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd
 ```
 
-如遇网络限速、代理不支持分段下载，或已保存该文件，可将其放入项目根目录，或执行以下命令。使用真实文件路径替换示例路径。
+默认优先分段获取，失败时另尝试一次官方整包下载。如遇网络限速、代理干扰，或已保存该文件，可将其放入项目根目录，或执行以下命令。使用真实文件路径替换示例路径。
 
 ```bash
 python reproduce.py data --archive "/path/to/cifar-10-binary.tar.gz"
@@ -83,7 +87,9 @@ python reproduce.py swap --device auto
 python reproduce.py audit
 python reproduce.py analyze
 python reproduce.py freeze
+python followups.py all
 python reproduce.py figures
+python followups.py figures
 ```
 
 | 阶段 | 产物和检查 |
@@ -98,15 +104,17 @@ python reproduce.py figures
 | `freeze` | 另起六种训练或校准条件，单独输出 `freeze/summary.csv`、`freeze/by_seed.csv` 和预测正确性记录 |
 | `figures` | 从本次运行的表格绘制 `figures/` 和根目录下的 `跳连四组对照图册.pdf`。需要先完成互换及分析 |
 
-`swap` 支持 `cuda`、`mps` 与 `cpu`。自动模式依次选择 CUDA、MPS 或 CPU。追溯原始设备分工时，可以将训练产物转移到 Mac 再运行 `swap --device mps`。显卡选项只影响互换环节。原始 100 轮基础训练使用 A100。历史父模型中，种子 23 来自 A100，种子 41、67 来自 L4。主实验分叉训练与大批量干扰使用 A100，分层冻结分叉训练使用 L4。统一脚本也允许在同一受支持的设备上走完全部阶段。
+`swap` 支持 `cuda`、`mps` 与 `cpu`。自动模式依次选择 CUDA、MPS 或 CPU。追溯原始设备分工时，可以将训练产物转移到 Mac 再运行 `swap --device mps`。在完整运行中，`--device` 控制互换与后续实验的评估设备，训练仍使用 CUDA。原始 100 轮基础训练使用 A100。历史父模型中，种子 23 来自 A100，种子 41、67 来自 L4。主实验分叉训练与大批量干扰使用 A100，分层冻结分叉训练使用 L4。统一脚本也允许在同一受支持的设备上走完全部阶段。
 
 随包文件使用英文名以便跨平台解压。[paper_results.csv](../reference/tables/paper_results.csv) 对应新运行的 `核心结果.csv`，[paper_contrasts.csv](../reference/tables/paper_contrasts.csv) 对应 `核心对比.csv`。各表保留中文表头，CSV 使用带 BOM 的 UTF-8 编码。
+
+完整运行中各个后续阶段的单独命令、验证锁定与产物目录见[后续复现指南](FOLLOWUPS.md)。
 
 ## 3　续跑和自检
 
 - `python reproduce.py prepare --seeds 23` 可先训练指定基础模型和两个父模型，之后执行 `prepare --seeds 41 67` 补齐。三组完成后才会生成完整的 `inputs/checks.json`。其余阶段使用这份固定清单。
 - 100 轮训练会保存 `restart*.pt`。掩码适应以单个父模型为完成单位。主实验按已校验的模型和推理条件续跑。中断后保持环境与源代码一致，重跑相应命令即可。若需要重新生成全部权重，请使用新解压的目录。
-- 已有可信的完整 `inputs/` 时，可以在干净副本里执行 `python reproduce.py reuse "/path/to/inputs"`，再执行 `python reproduce.py all --no-plots`。该选项用于延续既有运行，首次完整训练无需提供任何检查点。
+- 已有可信的完整 `inputs/` 时，可以在干净副本里执行 `python reproduce.py reuse "/path/to/inputs"`，再执行 `python reproduce.py all --no-plots`。该选项用于延续既有运行，首次完整训练无需提供任何检查点。用此方式跳过基础训练时，后续的冻结选组实验还需另行提供匹配的三个基础模型。
 - `python tests/check_parents.py` 从真实基础模型和训练图像重新配对，核验六个父模型及 24 组零步验证表现。需要 `base/`、`inputs/` 和官方数据包。CPU 重算的容差与训练起点检查一致。
 - 三种子原始推理文件齐备后，可用 `python src/records.py --export results --output records` 导出这次运行的紧凑记录。新运行的统计应与论文比较，不会自动覆盖 `reference/`。
 
@@ -122,4 +130,4 @@ Colab 运行时会回收临时文件。笔记本最后一格的 `summary` 下载
 
 依赖清单给出安装范围。表中记录了原始环境，未逐一验证范围内的每种组合。固定了数据划分、顺序、增强和随机种子，GPU 型号、软件版本及浮点归约仍可能改变最终权重、通道配对或验证集决策。原始数值复核请使用 `verify`。
 
-绘图时若没有找到中文字体，可以设置 `Q20_FONT` 指向支持中文的字体文件，再运行 `figures`。Linux 示例为 `export Q20_FONT=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`。也可以直接阅读已嵌入字形的[参考图册](../reference/figures/atlas.pdf)。
+绘图时若没有找到中文字体，可以设置 `Q20_FONT` 指向支持中文的字体文件，再运行 `figures`。Linux 示例为 `export Q20_FONT=/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc`。后续实验可用同一字体，执行 `export R20_FONT="$Q20_FONT"`。也可以直接阅读已嵌入字形的[参考图册](../reference/figures/atlas.pdf)。

@@ -1,0 +1,165 @@
+{
+  "locked_utc": "2026-12-23T17:02:51+00:00",
+  "inputs": {
+    "protocol": "6d2aea53ac8acba9d452cc1eb3e2cba43cebe0c503a5bf802b3e55f5668c13ac",
+    "checkpoints": "8c9136514713a70528eec22ee30c791b0f836e34ae1c8f8300903d3b30d6a7b4"
+  },
+  "files": {
+    "src/common.py": "693091ba39dea1fe31ae446d689900b5a5b1b6fd0cb58bc996f6bc5ce3fd9c4c",
+    "src/frozen.py": "357d8e77fa823693ce9ed83e80925da69d0e3f6a30773544701938958e3240b2",
+    "src/extract.py": "b82e9a1c472b866512d9d8c2fd64f27ac852d30cfec99defb75039b3718607b6",
+    "src/selector.py": "5128cd9f9dc9e1f9eabeaace319d16343042e674ddebf64937b39ade59b60f20",
+    "checks/forward_23_train.json": "a0f71e662724a761848264f389ac5cf0c2908621b1bdd2ef6d74be277e38e6bc",
+    "records/23_x_train.npz": "b9bdef7f598136f63ddd094246d67d3110f8e86bf41e265c10c7410cde509cc0",
+    "records/23_JAL_train.npz": "bd5cd8586e41a908d42af2e2cc546b97ba635cf3f24b205f1b4dea922a10f612",
+    "records/23_JBL_train.npz": "f1a93bd7be977ca5d342a897d6757766e9518c8bc9ce1f5a662ccde3585ecb26",
+    "checks/forward_23_validation.json": "0a588bd96ea50577d0be0a478eb4569a387b14af3951a338371a622c3d04c948",
+    "records/23_x_validation.npz": "3461d4b37d9f41d5b660ceeb592ec06bd86b1d95dfa20dd1b711fb7b4ed316ad",
+    "records/23_JAL_validation.npz": "0256ede747ce3a98221a9eaf2dc021d8fcc6dddb476141443b9e9d006183b942",
+    "records/23_JBL_validation.npz": "dbf3039bf706151b00143189f87c8f8e04c2b59399c374eb30d516304ad37645",
+    "records/23_JAL_gate.npz": "46f0da33d927e220382b659c11b58b37626b2bf3fed78aedffe4c02efbce9669",
+    "records/23_JBL_gate.npz": "8c2c01d249125110ec69c11e1d17ad42706d6d3cb4cc73714173242cba6f90a5",
+    "checks/forward_41_train.json": "8959cefb2ed773b4148b192bc9e4afa5f7e2b25cb5d0e6f37ed130a11f03f497",
+    "records/41_x_train.npz": "4b4852b99a2570c5062ea2e054a3dff62e11265594094b1062f682bf848a2e94",
+    "records/41_JAL_train.npz": "a8d6411822775dd9b57cf82f454395a19144baeed65184b76cb730c44b10eac0",
+    "records/41_JBL_train.npz": "43e7ab702bb8ce82387226b3cfb9c110ac4edd1d0cc37e4382f3f2c768b0395f",
+    "checks/forward_41_validation.json": "ceefeb28fcb9be7dd21f65b34f5ae75304a2347fcf663a1acbc6d25eb3e71aaa",
+    "records/41_x_validation.npz": "04f709d21897e9f536686309dd7bb7885f921e1cd6b951cd3da67bf525d68303",
+    "records/41_JAL_validation.npz": "1456e9e45dc029505ebdaef3c5f23c601180464e75d399d5b7df2843cdfcb948",
+    "records/41_JBL_validation.npz": "56073e1ae6547ac7235415a017e3ff015a31a0ff3197d2eb403e4e63260bfe6f",
+    "records/41_JAL_gate.npz": "fc81bc57ad24f14ba6b59eae93cdf2063c4b76cdaf694bfbc54ac9d2ed0c1ec8",
+    "records/41_JBL_gate.npz": "933aed25d7d8c2d70ead3663da2b41ef0ad0c4581e177bc8e6085741d9756faf",
+    "checks/forward_67_train.json": "a0539db4efe68e4bcac394b2ae0bb484391cc9ddc0cf7b96c599d564d3fd4c7b",
+    "records/67_x_train.npz": "ac75ba6323f22b6e680d20da4234851eb62b992249129646faf2d4ab1d446db9",
+    "records/67_JAL_train.npz": "c037556bf7ae94304f66edba50a5f9fdb593b97967a997c37e341250c88d84db",
+    "records/67_JBL_train.npz": "2b587678630c7cfd331d00e4b87c5340a0ca3c32bde144f7597fef271aef5836",
+    "checks/forward_67_validation.json": "18b77a9e0c2d00802f7665b30f2798928dd08c41ad22184f777e4e936e74f0cb",
+    "records/67_x_validation.npz": "fb65bc7e8900530497438dd8eee538a5d3b6f765c43a3f1b2ee44199fdb07154",
+    "records/67_JAL_validation.npz": "a296655a65be5058d83ac5b5bb82aa4a82c1d8bee33d52eafe164bda10d757de",
+    "records/67_JBL_validation.npz": "4af09863542b763eb5d87af82df5be718f132015d176c7b7873b60fea1675a41",
+    "records/67_JAL_gate.npz": "309160b5063eb14781a118cca3c264223e42d0bdaeb73509e09edfe871b943e3",
+    "records/67_JBL_gate.npz": "87564099d3bc130b82190dce740809aee68d92cbad94768f3b9ec6feda4e7e07"
+  },
+  "choices": [
+    {
+      "n_train": 45000,
+      "n_disagree": 21914,
+      "n_onlyA": 14678,
+      "n_onlyB": 7236,
+      "solver_steps": 93,
+      "seed": 23,
+      "tag": "JAL",
+      "fixed": "A",
+      "candidate": "mlp12",
+      "mlp_rng": 2000230,
+      "val_correct": {
+        "logistic": 2478,
+        "mlp04": 2533,
+        "mlp12": 2552
+      },
+      "validation_n": 5000,
+      "A_correct": 2108,
+      "B_correct": 1326
+    },
+    {
+      "n_train": 45000,
+      "n_disagree": 20221,
+      "n_onlyA": 8019,
+      "n_onlyB": 12202,
+      "solver_steps": 95,
+      "seed": 23,
+      "tag": "JBL",
+      "fixed": "B",
+      "candidate": "mlp12",
+      "mlp_rng": 2000231,
+      "val_correct": {
+        "logistic": 2235,
+        "mlp04": 2301,
+        "mlp12": 2323
+      },
+      "validation_n": 5000,
+      "A_correct": 1323,
+      "B_correct": 1744
+    },
+    {
+      "n_train": 45000,
+      "n_disagree": 26340,
+      "n_onlyA": 23861,
+      "n_onlyB": 2479,
+      "solver_steps": 64,
+      "seed": 41,
+      "tag": "JAL",
+      "fixed": "A",
+      "candidate": "mlp04",
+      "mlp_rng": 2000410,
+      "val_correct": {
+        "logistic": 3278,
+        "mlp04": 3310,
+        "mlp12": 3306
+      },
+      "validation_n": 5000,
+      "A_correct": 3220,
+      "B_correct": 1004
+    },
+    {
+      "n_train": 45000,
+      "n_disagree": 20998,
+      "n_onlyA": 11399,
+      "n_onlyB": 9599,
+      "solver_steps": 103,
+      "seed": 41,
+      "tag": "JBL",
+      "fixed": "A",
+      "candidate": "mlp12",
+      "mlp_rng": 2000411,
+      "val_correct": {
+        "logistic": 2245,
+        "mlp04": 2345,
+        "mlp12": 2371
+      },
+      "validation_n": 5000,
+      "A_correct": 1742,
+      "B_correct": 1560
+    },
+    {
+      "n_train": 45000,
+      "n_disagree": 20441,
+      "n_onlyA": 10824,
+      "n_onlyB": 9617,
+      "solver_steps": 100,
+      "seed": 67,
+      "tag": "JAL",
+      "fixed": "A",
+      "candidate": "mlp12",
+      "mlp_rng": 2000670,
+      "val_correct": {
+        "logistic": 3114,
+        "mlp04": 3191,
+        "mlp12": 3198
+      },
+      "validation_n": 5000,
+      "A_correct": 2681,
+      "B_correct": 2558
+    },
+    {
+      "n_train": 45000,
+      "n_disagree": 25235,
+      "n_onlyA": 4170,
+      "n_onlyB": 21065,
+      "solver_steps": 80,
+      "seed": 67,
+      "tag": "JBL",
+      "fixed": "B",
+      "candidate": "mlp12",
+      "mlp_rng": 2000671,
+      "val_correct": {
+        "logistic": 3359,
+        "mlp04": 3387,
+        "mlp12": 3398
+      },
+      "validation_n": 5000,
+      "A_correct": 1656,
+      "B_correct": 3351
+    }
+  ]
+}

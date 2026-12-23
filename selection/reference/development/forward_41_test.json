@@ -1,0 +1,94 @@
+{
+  "seed": 41,
+  "split": "test",
+  "started": "2026-12-23T17:03:52+00:00",
+  "finished": "2026-12-23T17:04:48+00:00",
+  "device": "mps",
+  "batch": 200,
+  "shape": [
+    2,
+    17,
+    10000,
+    10
+  ],
+  "elapsed_s": 57.519027250120416,
+  "code": {
+    "common.py": "693091ba39dea1fe31ae446d689900b5a5b1b6fd0cb58bc996f6bc5ce3fd9c4c",
+    "frozen.py": "357d8e77fa823693ce9ed83e80925da69d0e3f6a30773544701938958e3240b2",
+    "extract.py": "b82e9a1c472b866512d9d8c2fd64f27ac852d30cfec99defb75039b3718607b6"
+  },
+  "inputs": {
+    "protocol": "6d2aea53ac8acba9d452cc1eb3e2cba43cebe0c503a5bf802b3e55f5668c13ac",
+    "checkpoints": "8c9136514713a70528eec22ee30c791b0f836e34ae1c8f8300903d3b30d6a7b4"
+  },
+  "files": {
+    "records/41_x_test.npz": "2cf08ea353abf55e9bb8edf6166c649fcbd50b7fdbb2097dea34f38747c62a3d",
+    "records/41_JAL_test.npz": "c5056109243ece49ad017d8464e074f5b3aeff6a01b0605b08892004149c4e0a",
+    "records/41_JBL_test.npz": "d8d3011c66b2f7735575e2b9f99dcb99140c1fc6133d371596446195b00f3898"
+  },
+  "models": [
+    {
+      "tag": "JAL",
+      "model_before_after": "a212b78a8d2f73170e1d4bc12a1569f5fbc265ce35a8846821859b2ff5d3de99",
+      "max_logit_vs_archive": 1.8596649169921875e-05,
+      "argmax_mismatch": 0,
+      "max_abs_cpu_all_cells": 1.52587890625e-05,
+      "archive_acc": 91.44,
+      "local_acc": 91.44
+    },
+    {
+      "tag": "JBL",
+      "model_before_after": "631e65b425feff1a79a157fdfa1ffa544b9d93133b96fb356d92467bc2c44884",
+      "max_logit_vs_archive": 1.811981201171875e-05,
+      "argmax_mismatch": 0,
+      "max_abs_cpu_all_cells": 1.430511474609375e-05,
+      "archive_acc": 91.53999999999999,
+      "local_acc": 91.53999999999999
+    }
+  ],
+  "groups": {
+    "A": [
+      0,
+      1,
+      4,
+      7,
+      8,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      23,
+      24,
+      26,
+      27,
+      31
+    ],
+    "B": [
+      2,
+      3,
+      5,
+      6,
+      9,
+      10,
+      11,
+      15,
+      19,
+      20,
+      21,
+      22,
+      25,
+      28,
+      29,
+      30
+    ]
+  },
+  "prefix_shared": true,
+  "all_frozen": true,
+  "BN": "eval",
+  "torch": "2.16.0",
+  "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.13",
+  "numpy": "2.5.5"
+}

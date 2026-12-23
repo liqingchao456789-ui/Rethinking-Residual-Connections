@@ -1,0 +1,39 @@
+{
+  "device": "mps",
+  "seed": 41,
+  "phase": "test",
+  "started": "2026-12-23T17:09:53+00:00",
+  "finished": "2026-12-23T17:10:10+00:00",
+  "tail_signatures": {
+    "JAL": {
+      "pooled": "c2192d3effaccd137bcf4cf2ed9f5e3f21c15c5c86bbc395747247256ed1d16b",
+      "A": "f9a4d2fa04eeea32c3daf6a79ad67daace0e446b6591bdf525a3d62d0eef6d31",
+      "B": "b05b7da4e09a37c566e5eaea711a2ba820d6a7fa2267ce09adae712d56de9d18",
+      "full": "643fed9028fe770bd6a31ab824427ec547118ba8ae64294623b180f3f2b727f3"
+    },
+    "JBL": {
+      "pooled": "d9c244ad0b79c96572e06bc9dc9bd3feba8460604e7777c75b3abecc06a1861f",
+      "A": "6e69817d8bd6be7a8d38271c218c12253ae7c695d3c27ffbe270607a31ae22a0",
+      "B": "c0b4cb84c2ec29737789d2470489ca7812c61d0e45cdfa17b84cb0ab711046e1",
+      "full": "186ce9353f02cfd1646da08791229f5f5abf9ce569d186b1a77827d7f1a1d8f7"
+    }
+  },
+  "backbone_frozen": [
+    "a212b78a8d2f73170e1d4bc12a1569f5fbc265ce35a8846821859b2ff5d3de99",
+    "631e65b425feff1a79a157fdfa1ffa544b9d93133b96fb356d92467bc2c44884"
+  ],
+  "files": {
+    "records/bn_41_JAL_test.npz": "27546888e905087d0b2bff511c6cc128250c2fc782661c31d05640afd1738cc3",
+    "records/bn_41_JBL_test.npz": "2c0315d9c8d2fc3cc9c684dd3853c38885c56af58e9853f1bff742fcd2103067"
+  },
+  "recipe": {
+    "src/calibrated.py": "b35322bef780e181b3c61f30632ecdb9ed2b570c838a41073310cf43d4d30115",
+    "src/common.py": "693091ba39dea1fe31ae446d689900b5a5b1b6fd0cb58bc996f6bc5ce3fd9c4c",
+    "src/frozen.py": "357d8e77fa823693ce9ed83e80925da69d0e3f6a30773544701938958e3240b2",
+    "src/selector.py": "5128cd9f9dc9e1f9eabeaace319d16343042e674ddebf64937b39ade59b60f20",
+    "校准对照方案.md": "4a1e161913eb4f9ca59e299db163c91d8c56432abb4cc34a8006a0224974f6ff",
+    "checks/locked.json": "e9a5bf7e5d4e79573fcb1d6dfda1804fdbc72e156178f6e3373da0d2b751d920"
+  },
+  "bn_count": 68,
+  "train_images_for_BN": 8192
+}

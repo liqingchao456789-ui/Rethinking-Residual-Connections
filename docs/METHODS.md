@@ -72,4 +72,6 @@ $$100\left(1-\frac{\sum_i \lVert t_i-d_i\rVert^2}{\sum_i \lVert t_i\rVert^2}\rig
 - [分层冻结记录](../reference/records/freeze.npz)保存两套图像、3 个种子、6 种策略和 4 条路径上的正确性矩阵。六种策略可分别与[原实验均值](../reference/tables/freeze/test_original.csv)核对。
 - [几何量](../reference/tables/validation/geometry.csv)、[互换表](../reference/tables/splice/branch_swap.csv)、逐图关联和学习曲线来自原始完整分析。重绘可直接用这些表。要从推理输出重新计算它们，需运行训练和相应测量程序。
 
+后续的分支 BN 对照、逐图选组、端到端训练、线性重建及去相关续训各自使用独立的统计记录和判读标准，详见[后续实验与复现](FOLLOWUPS.md)。
+
 以上证据只涉及本实验中指定通道、特定块和分类任务的适应。它不能证明网络学会了识别无效冗余，也不能据此声称泛化能力超过标准无掩码网络。
