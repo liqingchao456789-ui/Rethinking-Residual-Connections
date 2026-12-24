@@ -1,0 +1,5 @@
+# CPU only. These versions also pin the rasterizer used for the submitted figures.
+numpy>=2.0,<3
+reportlab==4.4.10
+pypdfium2==5.13.0
+Pillow==13.0.0

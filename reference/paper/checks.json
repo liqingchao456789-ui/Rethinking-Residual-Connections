@@ -1,0 +1,60 @@
+{
+  "Figure_1": {
+    "size": [
+      3696,
+      800
+    ],
+    "png_sha256": "3f1b78e30f2c5f472af59fdd601740d32ae17894ea5d61c78c3b4a6214b05b77",
+    "rgb_sha256": "d1f81a64bb15d71340f401bea53c3c5d5578289a265a365c184f3afe616f89aa",
+    "labels_sha256": "dff72c0b2d8ca8cbc5cde53a4ea0287c1a941e939a64410a0ce0960e1ce6048f",
+    "graphics_sha256": "0bf1c4703d6bc155e399728d2a417d7ecf45ef788e32e790022ac837675e90cd"
+  },
+  "Figure_2": {
+    "size": [
+      3696,
+      960
+    ],
+    "png_sha256": "a3e99f672fa7485e5a096d9f922d8ab03518385fca68faf45cf94dcdcd03570e",
+    "rgb_sha256": "5d020a747766384c54f69b2f74ee295b03c02f58bc2607225fbcdaff932e7b58",
+    "labels_sha256": "dcea37620080640f43d074eddd6c1419832397be18312ac978ada820a1762a29",
+    "graphics_sha256": "1016847f74a69919f202c28e9e4f97d992a7f303d8c149ef13897f9235bdd832"
+  },
+  "Figure_3": {
+    "size": [
+      3696,
+      2152
+    ],
+    "png_sha256": "e00674b8f86aa0de55112857e0dbdfbddb931741427e24d02d64f3c579edfdd6",
+    "rgb_sha256": "d4ba1724bda8c91ea3e5a00d12e3cb4c48c67e6f2813f38a1f035b8a65c8c78d",
+    "labels_sha256": "9ebdc436d8dd2da8e4af28012e3b8c03a5825e4358c98cbfda6695e7b355443b",
+    "graphics_sha256": "d38b0ad128bb84ae264da8691fa042455ea7fabb6a55297b7aa21d40c1823461"
+  },
+  "Figure_4": {
+    "size": [
+      3696,
+      2200
+    ],
+    "png_sha256": "3508bc065431c337874f3b34547cf3ea6f77579f55afef9be971750de13e82b7",
+    "rgb_sha256": "f07e1e3dcb23a2b25cf7ce4b8c2be0526e452341ce20a93c524ac750223d69ce",
+    "labels_sha256": "e9fbf5fd3a4956b1a202a748fa9a40931b2fd36e01022669024550e82ddf3e2d",
+    "graphics_sha256": "97d43aee6bc873db70b9a7aa8fd558e1d4ef765d83fcd4e9c1d4907ed93126c1"
+  },
+  "Figure_5": {
+    "size": [
+      3696,
+      2280
+    ],
+    "png_sha256": "c7f31345c7a3afd937185d88803fc1693fb17de72fb4a149ed0726eec5a0efc5",
+    "rgb_sha256": "7c2deee5e17b5c761ecafe05de5faabfac8d8fb9410e4526be6b9ede141d0706",
+    "labels_sha256": "3d4fd29d3adb330ecdfc6149c4ade1f2b0269bd1616c0f4be48c054389fa94a5",
+    "graphics_sha256": "88ad61775be014744294d5bcbff81a68b8077831e2350b1b89d46259aff9207b"
+  },
+  "Table_1": {
+    "cells": 35,
+    "cells_sha256": "a7a9e49f988ff9a14dbff996e7775344befbeeb2ee6e4f89ec90f0073cf49419"
+  },
+  "Table_2": {
+    "cells": 20,
+    "cells_sha256": "c1cc34bc1c3b4f4f401cee2322ffb05a1f84dbc03c4c5c9753b6f639e5c811e5"
+  }
+}

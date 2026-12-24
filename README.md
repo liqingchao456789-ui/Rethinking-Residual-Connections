@@ -6,14 +6,27 @@
 
 [复现指南](docs/REPRODUCE.md) · [实验设计与指标](docs/METHODS.md) · [后续实验与图表](docs/FOLLOWUPS.md) · [主实验 14 页图册](reference/figures/atlas.pdf) · [核心结果](reference/tables/paper_results.csv) · [效应分解](reference/tables/paper_contrasts.csv) · [发布核验](docs/VERIFICATION.md)
 
-[![在 Google Colab 中打开](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.1.0/notebooks/Colab.ipynb)
+[![在 Google Colab 中打开](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.2.0/notebooks/Colab.ipynb)
 
-## 先复核论文数字
+## 一键复现论文中的五幅图、两张表
+
+[下载 v1.2.0 提交包](https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/releases/download/v1.2.0/Rethinking-Residual-Connections-v1.2.0.zip) 并解压，在含 `reproduce.py` 的目录执行下列命令。使用 Python 3.11 或更新版本，推荐独立虚拟环境。首次安装依赖后可以离线运行。
+
+```bash
+python -m pip install -r requirements-paper.txt
+python reproduce.py paper
+```
+
+`paper/` 中会生成五幅组合图（矢量 PDF 和 576 dpi PNG）、两张黑白三线表（PDF 和 CSV）及 `checks.json`。只需 CPU，无需 Word、GPU、模型权重或 CIFAR-10 原始图像。图 1 用于说明原理，图 2 的数据引自文献，图 3–5 和两张表取自随包实验记录。[数据来源、字体和 Word 比对方法](docs/REPRODUCE.md#paper)
+
+论文正文所引的 [v1.1.0](https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/releases/tag/v1.1.0) 保留了原始实验记录。v1.2.0 沿用这些记录，增加了按论文版式绘图、导出表格和核对结果的代码。标准命令会核对线条、标记、颜色和文字，并检查两张表的 55 个单元格。不同字体可能改变文字的像素，程序会单列像素比对结果。
+
+## 从逐图记录复核论文数字
 
 使用 Python 3.11 或更新版本。在项目根目录中运行以下命令。直接解压提交包的读者可以跳过前两行。
 
 ```bash
-git clone --depth 1 --branch v1.1.0 https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections.git
+git clone --depth 1 --branch v1.2.0 https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections.git
 cd Rethinking-Residual-Connections
 python -m pip install -r requirements-analysis.txt
 python reproduce.py verify
@@ -148,6 +161,7 @@ $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 |---|---|
 | [reproduce.py](reproduce.py) | 统一命令入口和阶段顺序 |
 | [warmup/](warmup/) | 原始 100 轮训练器、网络、划分与采样校验 |
+| [src/manuscript/](src/manuscript/) · [图表校验基准](reference/paper/checks.json) | 五幅论文组合图、两张三线表及 Word 核对 |
 | [src/parents.py](src/parents.py) | 通道配对、独立适应、保存 Adam 一阶和二阶矩 |
 | [src/train.py](src/train.py) · [src/steps.py](src/steps.py) | 四组对照、更新范围、冻结与状态恢复 |
 | [src/probe.py](src/probe.py) · [src/swap.py](src/swap.py) | 配对干扰、分支互换和 BN 校准 |

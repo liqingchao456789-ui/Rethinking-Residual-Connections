@@ -51,3 +51,6 @@ __pycache__/
 /decorrelation/runs/
 /decorrelation/records/
 /decorrelation/tables/
+
+# Generated manuscript figures, tables and check report
+/paper/

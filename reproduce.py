@@ -179,6 +179,7 @@ def main():
     sub = ap.add_subparsers(dest="job", required=True)
     for cmd, doc in [
         ("check", "verify source and reference file hashes with Python alone"),
+        ("paper", "rebuild the five paper figures and two tables on CPU from published data"),
         ("verify", "replay the main study and all follow-ups on CPU"),
         ("smoke", "run CPU model and optimizer tests on synthetic batches"),
         ("freeze", "separate N/B/F/C/D/J controls on the prepared parents"),
@@ -204,6 +205,10 @@ def main():
         if cmd in ("swap", "all"):
             p.add_argument("--device", choices=("cuda", "mps", "cpu", "auto"), default="auto",
                            help="evaluation only (swap and follow-ups), training uses CUDA")
+        if cmd == "paper":
+            p.add_argument("--docx", type=Path, help="strictly compare all RGB pixels and table cells with a local Word file")
+            p.add_argument("--out", type=Path, default=ROOT / "paper", help="output directory (default: paper/)")
+            p.add_argument("--portable", action="store_true", help="use the bundled open font subset even on macOS")
         if cmd == "figures":
             p.add_argument("--reference", action="store_true", help="use the published tables")
         if cmd == "all":
@@ -214,6 +219,12 @@ def main():
     job = args.job
     if job == "check":
         return check()
+    if job == "paper":
+        try:
+            from manuscript.build import build
+        except ImportError as exc:
+            raise SystemExit(f"{exc}. Run: python -m pip install -r requirements-paper.txt") from exc
+        return build(args.out, args.docx, args.portable)
     if job == "verify":
         check()
         call("src/test_analysis.py")

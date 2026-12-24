@@ -11,7 +11,7 @@ import os
 HOME = Path(__file__).resolve().parent
 PACKAGED = (HOME/'selection/src/common.py').is_file()
 SEEDS = ('seed23','seed41','seed67')
-REF = 'https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/tree/v1.1.0'
+REF = 'https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/tree/v1.2.0'
 
 def rows(path, columns):
     with path.open(encoding='utf-8-sig',newline='') as f:

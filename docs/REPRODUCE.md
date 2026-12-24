@@ -7,6 +7,7 @@
 | 想要核对的内容 | 命令 | 需要什么 |
 |---|---|---|
 | 文件完整性 | `python reproduce.py check` | Python 3.11+ 标准库 |
+| [论文五图两表](#paper) | `python reproduce.py paper` | CPU、`requirements-paper.txt`，仓库含备用中文字体 |
 | 论文中的主要数值 | `python reproduce.py verify` | CPU、NumPy、SciPy |
 | 模型前向、反向与冻结策略 | `python reproduce.py smoke` | CPU、PyTorch、NumPy 和 SciPy |
 | 用随包表格重绘 14 张图 | `python reproduce.py figures --reference` | Matplotlib、SciPy、NumPy、中文字体 |
@@ -15,7 +16,60 @@
 | 从零复现主实验与分层冻结 | `python reproduce.py all --with-freeze --no-plots` | 同上，另需补充实验的训练时间和存储空间 |
 | 从零复现全部论文实验 | `python reproduce.py all --with-freeze --with-followups --no-plots` | 同上，另需 24 条微调路径、9 次全网训练、18 条去相关对照和后续推理 |
 
-提交 ZIP 和 GitHub 标签 `v1.1.0` 使用同一份源文件。请先解压，再进入含 `reproduce.py` 的目录。以下示例使用 `python`，在 macOS 或 Linux 上可按安装方式换成 `python3`。不要加 `-O`，实验用断言核对数据、冻结参数、顺序和模型状态。
+提交 ZIP 和 GitHub 标签 `v1.2.0` 使用同一份源文件。请先解压，再进入含 `reproduce.py` 的目录。以下示例使用 `python`，在 macOS 或 Linux 上可按安装方式换成 `python3`。不要加 `-O`，实验用断言核对数据、冻结参数、顺序和模型状态。
+
+<a id="paper"></a>
+## 论文版图表
+
+### 安装和运行
+
+从提交 ZIP 解压，或切换到 Git 标签 `v1.2.0`。进入含 `reproduce.py` 的目录，使用 Python 3.11 或更新版本。以下命令适用于 macOS 和 Linux。Windows PowerShell 可将第二行替换为 `.\.venv\Scripts\Activate.ps1`。
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-paper.txt
+python reproduce.py paper
+```
+
+首次安装后，只需最后一条命令。程序完全在本地使用 CPU，按发布清单核对用到的输入文件，无需下载图像、模型或字体。默认从随包的参考记录重建论文版图表，即使当前目录已有重训结果也不会混用。若要从自己的重训结果绘制实验图册，请使用下文的 `figures` 和 `followups.py figures`。
+
+| 输出文件 | 内容 |
+|---|---|
+| `paper/Figure_1.pdf` 至 `Figure_5.pdf` | 五幅单页矢量组合图 |
+| `paper/Figure_1.png` 至 `Figure_5.png` | 对应的 576 dpi 位图，宽 3,696 像素 |
+| `paper/Table_1.csv` 和 `Table_2.csv` | UTF-8 BOM，保留论文的表头、正负号和两位小数 |
+| `paper/Table_1.pdf` 和 `Table_2.pdf` | 便于打印的黑白三线表，附表题、单位和表注 |
+| `paper/checks.json` | 本次读取的文件和摘要、所用字体、五幅图和两张表的逐项检查结果 |
+
+可用 `--out 路径` 另选目录。重复执行会替换该目录下的同名输出。计算和比对全部完成后才写入这些文件。正文里的图注仍保留在 Word 中，图文件对应嵌入的图像本身。
+
+### 每一项的来源
+
+| 项目 | 输入及计算 |
+|---|---|
+| 图 1 | 绘制恒等与关闭跳连两种结构，并用 1 − 0.8 = 0.2 说明分支修正。无训练数据。 |
+| 图 2 | 根据 Zhang 等人[文献 5 的表 1 和表 3](https://arxiv.org/html/2404.10947v5#S4.T1)绘图。[mae.csv](../reference/paper/mae.csv) 分开记录 ImageNet-1K 准确率变化量与 ImageNet-100 线性探测准确率。这里没有重训 MAE。 |
+| 图 3 | (a) 四组掩码。(b) [独立分层冻结对照](../reference/tables/freeze/summary.csv)。(c)、(d) 从[准确率](../branch_bn/reference/tables/test_bn.csv)及[敏感度](../branch_bn/reference/tables/test_sensitivity.csv)读取三个种子的配对效应。(e) 分支[互换](../reference/tables/splice/branch_swap.csv)后，按方向和校准步数分别求验证集损失均值。 |
+| 图 4 | (a) 输入门控结构。(b) [固定权重下的选组与校准](../selection/reference/tables/test_calibration.csv)。(c) [模型间与模型内的对照](../routing/reference/tables/routes.csv)。误差棒取各自记录的图像级 95% 区间。 |
+| 图 5 | 从[测试集一阶、二阶矩](../decorrelation/reference/compact/test.npz)恢复九张相关矩阵，分别检查 256 对跨组、240 对组内和全部 496 对通道的统计量。其余面板读取[去相关与重新分组结果](../decorrelation/reference/tables/contrasts.csv)。 |
+| 表 1 | 从[测试终点](../reference/tables/test/endpoints.csv)选取 3 个种子 × 2 个方向 × 4 种掩码 × 2 种训练范围的 48 个模型。种子内先平均 A、B 两个方向，再跨种子等权平均，增益和增量按 J 减 D 计算。 |
+| 表 2 | 从[分类记录](../routing/reference/tables/accuracy.csv)选取 3 种跳连 × 3 个种子 × 3 个划分的 27 行，泛化差距为训练准确率减测试准确率。 |
+
+两张表均在求差后保留两位小数。例如，表 1 新增条件的两项准确率分别显示为 91.31% 和 91.33%，用未舍入数值计算的增益为 0.01 个百分点。图 3(b) 的 89.59% 与表 1 切换条件的 89.60% 来自两次独立实验。
+
+### 对照论文或使用其他字体
+
+```bash
+python reproduce.py paper --docx "/path/to/submitted.docx"
+python reproduce.py paper --portable --out paper-portable
+```
+
+两条命令均为可选操作，第一条需把示例路径替换为本地提交版 Word 的实际路径。程序只读解析文档包内的图片关系和表格，逐幅比较尺寸与 RGB 像素，并检查表头、行名及数值。封面评分表不计入。像素或单元格不一致时返回非零退出码。压缩格式的字节差异单独记录。PDF 三线表的内容与原表对应，字体和版面由脚本排版。仓库不包含个人 Word 文档。
+
+程序优先使用提交时的 macOS 字体（华文黑体、Arial 和 Times New Roman）。缺少这些字体时自动使用[随包中文字体子集](../reference/paper/fonts/README.md)和 ReportLab 的 Vera。第二条命令可在任意平台显式测试该模式。
+
+普通运行按[基准摘要](../reference/paper/checks.json)比对画布尺寸、263 个文字片段、非文字绘图指令及两张表的 55 个单元格。非文字指令包括点、线、误差棒和热力图着色。字形随环境变化时，`reference_rgb_match` 可为 `false`，仍可复核图表内容。严格的 `--docx` 检查要求实际像素相同，建议在原字体环境运行。若只需从逐图统计记录复算指标与区间，请执行下一节的 `verify`。
 
 ## 1　只用 CPU 复算
 
@@ -31,7 +85,7 @@ python reproduce.py verify
 
 预期出现分层冻结核对通过、验证集 348 项和测试集 312 项核对通过。主实验的测试集摘要应约为 `Q(Z) - Q(H) = +14.139 [+13.969, +14.303] pp`。另将执行冻结选组、分支 BN、端到端选组与去相关续训的 CPU 复算。主实验数值比较的绝对容差为 `1e-8`。代码会先检查发布文件的 SHA-256，再对每项统计量及其上下界进行交叉核验。若自行修改了代码，可在另一份干净副本中核验，或用 `python src/records.py` 单独运行统计程序。
 
-重画全部图表或检查训练路径时再安装完整依赖。
+重画实验图册或检查训练路径时再安装训练与分析依赖。
 
 ```bash
 python -m pip install -r requirements.txt
@@ -44,7 +98,7 @@ python followups.py figures --reference
 
 ## 2　从零训练
 
-推荐打开 [Colab 笔记本](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.1.0/notebooks/Colab.ipynb)。默认先做核验。完整训练需选择合适的 GPU，勾选 `TRAIN`，需要分层冻结时再勾选 `FREEZING`。勾选 `FOLLOWUPS` 追加冻结选组、分支 BN、端到端训练和去相关续训。三个开关均选中即可重训全文实验。仅核对原始统计量时无需申请 GPU。
+推荐打开 [Colab 笔记本](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.2.0/notebooks/Colab.ipynb)。默认先绘制论文图表并进行核验。只看论文图表时，执行前两个代码单元即可。完整训练需选择合适的 GPU，勾选 `TRAIN`，需要分层冻结时再勾选 `FREEZING`。勾选 `FOLLOWUPS` 追加冻结选组、分支 BN、端到端训练和去相关续训。三个开关均选中即可重训全文实验。仅核对原始统计量时无需申请 GPU。
 
 命令行也可独立运行。请保留与 CUDA 配套的 PyTorch，先确认设备。
 
