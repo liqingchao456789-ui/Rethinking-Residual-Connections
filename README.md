@@ -1,16 +1,16 @@
 # 重新思考残差连接
 
-**移除直通通道后，残差分支能补偿多少分类功能？按输入保留通道，能否提高测试准确率？**
+**移除直通通道后，残差分支能补偿多少分类功能？按输入选择直通通道，能否提高测试准确率？**
 
 本仓库提供 CIFAR-10 / ResNet-110 的对照实验、逐图统计记录与复现程序。主实验把移除旧通道和新增另一组通道分开，再比较两种训练范围。后续实验依次检验批归一化的影响、给定输入时的通道选择和从头训练的泛化表现，并直接比较数值可重建性与分类贡献。
 
 [复现指南](docs/REPRODUCE.md) · [实验设计与指标](docs/METHODS.md) · [后续实验与图表](docs/FOLLOWUPS.md) · [主实验 14 页图册](reference/figures/atlas.pdf) · [核心结果](reference/tables/paper_results.csv) · [效应分解](reference/tables/paper_contrasts.csv) · [发布核验](docs/VERIFICATION.md)
 
-[![在 Google Colab 中打开](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.2.0/notebooks/Colab.ipynb)
+[![在 Google Colab 中打开](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.2.1/notebooks/Colab.ipynb)
 
 ## 一键复现论文中的五幅图、两张表
 
-[下载 v1.2.0 提交包](https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/releases/download/v1.2.0/Rethinking-Residual-Connections-v1.2.0.zip) 并解压，在含 `reproduce.py` 的目录执行下列命令。使用 Python 3.11 或更新版本，推荐独立虚拟环境。首次安装依赖后可以离线运行。
+[下载 v1.2.1 提交包](https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/releases/download/v1.2.1/Rethinking-Residual-Connections-v1.2.1.zip) 并解压，在含 `reproduce.py` 的目录执行下列命令。使用 Python 3.11 或更新版本，推荐独立虚拟环境。首次安装依赖后可以离线运行。
 
 ```bash
 python -m pip install -r requirements-paper.txt
@@ -19,14 +19,14 @@ python reproduce.py paper
 
 `paper/` 中会生成五幅组合图（矢量 PDF 和 576 dpi PNG）、两张黑白三线表（PDF 和 CSV）及 `checks.json`。只需 CPU，无需 Word、GPU、模型权重或 CIFAR-10 原始图像。图 1 用于说明原理，图 2 的数据引自文献，图 3–5 和两张表取自随包实验记录。[数据来源、字体和 Word 比对方法](docs/REPRODUCE.md#paper)
 
-论文正文所引的 [v1.1.0](https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/releases/tag/v1.1.0) 保留了原始实验记录。v1.2.0 沿用这些记录，增加了按论文版式绘图、导出表格和核对结果的代码。标准命令会核对线条、标记、颜色和文字，并检查两张表的 55 个单元格。不同字体可能改变文字的像素，程序会单列像素比对结果。
+v1.2.1 沿用 [v1.1.0 的逐图记录](https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections/releases/tag/v1.1.0) 和 v1.2.0 的五图两表。新版本按文献 [5] 的 arXiv v5 网页版校正了图 2(c) 的表号，并从同一批预测复算正文新增的对照。查看 [复核说明](docs/REPRODUCE.md#diagnostics) 或打开 `paper/checks.json` 中的 `diagnostics`，可找到两种 BN 校准方式的事后上界、各随机种子追平恒等模型的选组门槛和两通道反例。
 
 ## 从逐图记录复核论文数字
 
 使用 Python 3.11 或更新版本。在项目根目录中运行以下命令。直接解压提交包的读者可以跳过前两行。
 
 ```bash
-git clone --depth 1 --branch v1.2.0 https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections.git
+git clone --depth 1 --branch v1.2.1 https://github.com/liqingchao456789-ui/Rethinking-Residual-Connections.git
 cd Rethinking-Residual-Connections
 python -m pip install -r requirements-analysis.txt
 python reproduce.py verify
@@ -56,7 +56,7 @@ python followups.py figures
 
 ## 主实验得到了什么
 
-第 20 个残差块的输入为 32 通道的 $x$。分支 $F$ 始终接收完整的 $x$，只有跳连上的二值掩码 $M$ 发生变化。
+主实验在第 20 个残差块对 32 通道的输入 $x$ 施加跳连掩码 $M$。除专门屏蔽或替换分支入口的诊断外，分支 $F$ 仍接收完整的 $x$。下式对应未做范数匹配的二值掩码。
 
 $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 
@@ -77,7 +77,7 @@ $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 
 ![不同掩码下的效应分解](reference/figures/contrast.png)
 
-验证集上的互换实验也显示分支与后续网络存在配合关系。重新校准后续 BN 后，将 H 分支放入 Z 模型平均损失 7.67 个百分点，反向互换损失 0.23 个百分点。相对仅关闭跳连，Z 条件的分支更新使 ReLU 前的平方误差下降 7.80%。这些结果支持本设置下的**部分功能补偿**，尚不足以推断原特征或语义已完整重建。
+验证集上的互换实验也显示分支与后续网络存在配合关系。重新校准后续 BN 后，将 H 分支放入 Z 模型平均损失 7.67 个百分点，反向互换损失 0.23 个百分点。相对仅关闭跳连，Z 条件的分支更新使 ReLU 前的平方误差下降 7.80%。允许每个模型单独使用一个最优整体缩放系数时，平方误差平均缩减 13.73%。这些比例衡量分支改变量与缺失直通项的逐元素偏差，不能换算为恢复的语义信息量。
 
 ## 补充实验与证据边界
 
@@ -103,7 +103,9 @@ $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 
 ### 输入能预测保留哪组通道吗
 
-在恢复全开跳连的 6 个冻结模型中，第 20 块的残差分支始终接收完整输入。强制跳连只保留半数通道时，用当前输入选组比固定组高 7.54 个百分点。让两组共用重新校准的后续批归一化统计量后，差值为 4.26 个百分点。两种策略均低于对应的全开参照。
+在恢复全开跳连的 6 个冻结模型中，未重新校准 BN 时，固定与逐图选择的测试准确率分别为 49.30% 和 56.83%，相差 7.54 个百分点。若未选组保留 75% 幅度，按该条件重新拟合和重选固定组时差值为 0.18 个百分点，沿用置零时的规则则为 0.03 个百分点。差值均按未舍入值计算。
+
+两种掩码共用重新校准的后续 BN 统计量时，固定与逐图选择分别达到 74.92% 和 79.18%。借助真实标签对每张图选择正确的预测，两种掩码共用统计量时的上界为 89.85%，分别校准时的上界为 92.95%。全开并单独校准的参照为 91.27%。上界依赖测试标签，实际选组器只能读取当前输入。
 
 如果分别屏蔽跳连与分支入口都能维持正确分类，同时屏蔽才出错，就记录为一次候选替代事件。只考察原先判对的图像，屏蔽同组时的事件发生率为 11.96%，屏蔽不同组时为 7.32%。按输入选择舍弃组时，这两种事件的频率差比等频随机置换低 0.93 个百分点。由此不能将选组收益解释为门控优先删除了可替代的特征。
 
@@ -111,7 +113,7 @@ $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 
 ### 从头学习门控能否改善泛化
 
-从相同主干初值训练 100 轮，固定样本顺序和增强。按末轮模型、评估模式及无增强图像计算。三个随机种子等权平均。固定和门控各保留 16 个通道，逐图匹配跳连范数。
+从相同主干初值训练 100 轮，固定样本顺序和增强。按末轮模型、评估模式及无增强图像计算。三个随机种子等权平均。固定和门控各保留 16 个通道，逐图匹配跳连范数。缩放系数使用完整输入和保留部分的二范数之比，计算时两个平方和的下限均为 $10^{-12}$。未直通的通道仍会影响幅度。
 
 | 第 20 块的跳连 | 训练准确率 | 验证准确率 | 测试准确率 | 训练减测试（百分点） |
 |---|---:|---:|---:|---:|
@@ -127,7 +129,7 @@ $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 
 ### 易于重建的通道是否适合舍弃
 
-用训练图上的象限均值拟合岭回归，在测试图上以一组通道重建另一组。恒等、固定和输入门控的双向重建 R² 分别为 0.742、0.751、0.873。在同一个门控网络中，平均有 4.76% 的测试图像仅一种选法能判对。对这部分图，原门控平均选对 64.20%，舍弃相对重建误差较小的组时选对 50.15%。各比例均先在种子内计算。
+用训练图上的象限均值拟合岭回归，在测试图上以一组通道重建另一组。恒等、固定和输入门控的双向重建 R² 分别为 0.742、0.751、0.873。在同一个门控网络中，平均有 4.76% 的测试图像仅一种选法能判对。对这部分图，原门控平均选对 64.20%，舍弃相对重建误差较小的组时选对 50.15%。各比例均先在种子内计算。对种子 23、41、67，门控比重建规则分别多判对 84、55、63 张，折算为总体准确率平均高 0.67 个百分点。这与打乱同一模型门值得到的 0.62 个百分点使用不同的对照。
 
 [重建质量](routing/reference/tables/recovery_summary.csv) · [选组计数](routing/reference/tables/reconstruction_counts.csv) · [置换对照](routing/reference/tables/reconstruction_policy.csv)
 
@@ -145,7 +147,7 @@ $$y=\operatorname{ReLU}\big(M\odot x+F(x)\big)$$
 
 图中每行固定一个种子。每个方阵按 A、B 排列通道。深色表示相关系数绝对值较大。中列的两个非对角区域变浅，同一组内的深色区域却更集中。三个种子的跨组平均平方相关均下降，组内平均平方相关均上升。
 
-根据种子 23 的训练日志，在本轮测试前增加了一项[追加分析](decorrelation/REPARTITION.md)。仅将读出通道重新划分 512 次，每次用训练图重新拟合岭回归，保持模型的分类结果不变。跨组约束相对普通续训的重建 R² 降幅从 0.407 缩小到 0.090。相同模型在原分组与重新分组下呈现不同的重叠程度。该分析始于首个种子的训练和验证记录已可见时，512 次划分不增加独立训练次数。
+根据种子 23 的训练日志，在本轮测试前增加了一项[追加分析](decorrelation/REPARTITION.md)。仅将读出通道重新划分 512 次，每次用训练图重新拟合岭回归，保持模型的分类结果不变。跨组约束相对普通续训的重建 R² 降幅从 0.407 缩小到 0.090，组内约束的降幅从 0.137 增至 0.232。模型和分类结果不变，两种约束按重建 R² 降幅的排序却发生逆转。该分析始于首个种子的训练和验证记录已可见时，512 次划分不增加独立训练次数。
 
 门控模型的跨组、组内约束相对普通续训的测试准确率差分别为 −0.17 和 −0.02 个百分点，配对区间分别为 [−0.38, 0.02] 和 [−0.21, 0.15]。恒等模型的相应差值为 +0.01 和 −0.04 个百分点。**在这个数据集、层位和短期续训预算下，降低线性重叠没有带来方向一致的测试准确率提升。** 这些区间未排除小幅收益或损失。
 

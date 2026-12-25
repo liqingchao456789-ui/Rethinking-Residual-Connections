@@ -230,7 +230,10 @@ def main():
         call("src/test_analysis.py")
         call("src/freeze_records.py")
         call("src/records.py")
-        return call("followups.py", "verify")
+        call("followups.py", "verify")
+        from manuscript.diagnostics import compute
+        compute()
+        return
     if job == "smoke":
         call("tests/smoke.py")
         return call("followups.py", "smoke")

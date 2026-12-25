@@ -84,8 +84,13 @@ def fig1():
 
 
 def fig2():
-    """Literature comparison, Zhang et al. [5], Tables 1 and 3."""
+    """Literature comparison, Zhang et al. [5], arXiv v5 HTML, Tables 1 and 4(a)."""
     source = list(csv.DictReader(io.StringIO(raw("reference/paper/mae.csv").decode("utf-8"))))
+    # Table numbering refers to the linked arXiv v5 HTML version.
+    provenance = {"b": ("1", "ImageNet-1K"), "c": ("4(a)", "ImageNet-100")}
+    for row in source:
+        if (row["source_table"], row["dataset"]) != provenance[row["panel"]]:
+            raise ValueError("Figure 2: source table or dataset does not match the panel")
     deltas = [
         (v["label"], float(v["value"]))
         for v in source

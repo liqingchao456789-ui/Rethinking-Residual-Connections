@@ -2,5 +2,5 @@ panel,source_table,dataset,label,quantity,value
 b,1,ImageNet-1K,近邻分类,delta_pp,36.5
 b,1,ImageNet-1K,线性探测,delta_pp,4.9
 b,1,ImageNet-1K,端到端微调,delta_pp,-0.7
-c,3,ImageNet-100,保留,accuracy_percent,83.6
-c,3,ImageNet-100,移除,accuracy_percent,61.5
+c,4(a),ImageNet-100,保留,accuracy_percent,83.6
+c,4(a),ImageNet-100,移除,accuracy_percent,61.5

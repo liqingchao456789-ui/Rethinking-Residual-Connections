@@ -16,14 +16,14 @@
 | 从零复现主实验与分层冻结 | `python reproduce.py all --with-freeze --no-plots` | 同上，另需补充实验的训练时间和存储空间 |
 | 从零复现全部论文实验 | `python reproduce.py all --with-freeze --with-followups --no-plots` | 同上，另需 24 条微调路径、9 次全网训练、18 条去相关对照和后续推理 |
 
-提交 ZIP 和 GitHub 标签 `v1.2.0` 使用同一份源文件。请先解压，再进入含 `reproduce.py` 的目录。以下示例使用 `python`，在 macOS 或 Linux 上可按安装方式换成 `python3`。不要加 `-O`，实验用断言核对数据、冻结参数、顺序和模型状态。
+提交 ZIP 和 GitHub 标签 `v1.2.1` 使用同一份源文件。请先解压，再进入含 `reproduce.py` 的目录。以下示例使用 `python`，在 macOS 或 Linux 上可按安装方式换成 `python3`。不要加 `-O`，实验用断言核对数据、冻结参数、顺序和模型状态。
 
 <a id="paper"></a>
 ## 论文版图表
 
 ### 安装和运行
 
-从提交 ZIP 解压，或切换到 Git 标签 `v1.2.0`。进入含 `reproduce.py` 的目录，使用 Python 3.11 或更新版本。以下命令适用于 macOS 和 Linux。Windows PowerShell 可将第二行替换为 `.\.venv\Scripts\Activate.ps1`。
+从提交 ZIP 解压，或切换到 Git 标签 `v1.2.1`。进入含 `reproduce.py` 的目录，使用 Python 3.11 或更新版本。以下命令适用于 macOS 和 Linux。Windows PowerShell 可将第二行替换为 `.\.venv\Scripts\Activate.ps1`。
 
 ```bash
 python -m venv .venv
@@ -40,7 +40,7 @@ python reproduce.py paper
 | `paper/Figure_1.png` 至 `Figure_5.png` | 对应的 576 dpi 位图，宽 3,696 像素 |
 | `paper/Table_1.csv` 和 `Table_2.csv` | UTF-8 BOM，保留论文的表头、正负号和两位小数 |
 | `paper/Table_1.pdf` 和 `Table_2.pdf` | 便于打印的黑白三线表，附表题、单位和表注 |
-| `paper/checks.json` | 本次读取的文件和摘要、所用字体、五幅图和两张表的逐项检查结果 |
+| `paper/checks.json` | 本次读取的文件和摘要、所用字体、五幅图和两张表的逐项检查结果，以及正文中的[补充计算](#diagnostics) |
 
 可用 `--out 路径` 另选目录。重复执行会替换该目录下的同名输出。计算和比对全部完成后才写入这些文件。正文里的图注仍保留在 Word 中，图文件对应嵌入的图像本身。
 
@@ -49,7 +49,7 @@ python reproduce.py paper
 | 项目 | 输入及计算 |
 |---|---|
 | 图 1 | 绘制恒等与关闭跳连两种结构，并用 1 − 0.8 = 0.2 说明分支修正。无训练数据。 |
-| 图 2 | 根据 Zhang 等人[文献 5 的表 1 和表 3](https://arxiv.org/html/2404.10947v5#S4.T1)绘图。[mae.csv](../reference/paper/mae.csv) 分开记录 ImageNet-1K 准确率变化量与 ImageNet-100 线性探测准确率。这里没有重训 MAE。 |
+| 图 2 | 文献 [5] 的 arXiv v5 网页版中，(b) 的 ImageNet-1K 准确率变化量取自[表 1](https://arxiv.org/html/2404.10947v5#S4.T1)，(c) 的 ImageNet-100 长连接消融取自[表 4(a)](https://arxiv.org/html/2404.10947v5#S4.T4)。[mae.csv](../reference/paper/mae.csv) 保存两组数值和表号。这里没有重训 MAE。 |
 | 图 3 | (a) 四组掩码。(b) [独立分层冻结对照](../reference/tables/freeze/summary.csv)。(c)、(d) 从[准确率](../branch_bn/reference/tables/test_bn.csv)及[敏感度](../branch_bn/reference/tables/test_sensitivity.csv)读取三个种子的配对效应。(e) 分支[互换](../reference/tables/splice/branch_swap.csv)后，按方向和校准步数分别求验证集损失均值。 |
 | 图 4 | (a) 输入门控结构。(b) [固定权重下的选组与校准](../selection/reference/tables/test_calibration.csv)。(c) [模型间与模型内的对照](../routing/reference/tables/routes.csv)。误差棒取各自记录的图像级 95% 区间。 |
 | 图 5 | 从[测试集一阶、二阶矩](../decorrelation/reference/compact/test.npz)恢复九张相关矩阵，分别检查 256 对跨组、240 对组内和全部 496 对通道的统计量。其余面板读取[去相关与重新分组结果](../decorrelation/reference/tables/contrasts.csv)。 |
@@ -70,6 +70,32 @@ python reproduce.py paper --portable --out paper-portable
 程序优先使用提交时的 macOS 字体（华文黑体、Arial 和 Times New Roman）。缺少这些字体时自动使用[随包中文字体子集](../reference/paper/fonts/README.md)和 ReportLab 的 Vera。第二条命令可在任意平台显式测试该模式。
 
 普通运行按[基准摘要](../reference/paper/checks.json)比对画布尺寸、263 个文字片段、非文字绘图指令及两张表的 55 个单元格。非文字指令包括点、线、误差棒和热力图着色。字形随环境变化时，`reference_rgb_match` 可为 `false`，仍可复核图表内容。严格的 `--docx` 检查要求实际像素相同，建议在原字体环境运行。若只需从逐图统计记录复算指标与区间，请执行下一节的 `verify`。
+
+<a id="diagnostics"></a>
+### 复核正文中的对照与事后计算
+
+`python reproduce.py paper` 运行[补充计算](../src/manuscript/diagnostics.py)，把未舍入值写入 `paper/checks.json` 的 `diagnostics` 字段。`python reproduce.py verify` 在完整数值复核结束时调用同一模块并输出摘要。两项命令均只读取随包记录。百分率和百分点分别用 `_pct` 和 `_pp` 标识，差值在舍入前计算。
+
+| 字段 | 核对方法 |
+|---|---|
+| `validation` | 从[验证集几何量](../reference/tables/validation/geometry.csv)筛出六个 Z 模型。逐模型求相对平方误差的缩减率，再取均值。允许单一整体缩放时，逐模型先将余弦平方，再取均值。两项结果为 7.80% 和 13.73%。 |
+| `frozen_selection` | 对照[沿用置零规则](../selection/reference/tables/test_summary.csv)、[重新拟合](../selection/reference/tables/test_paired.csv)和[后续 BN 校准](../selection/reference/tables/test_calibration.csv)。每个种子的两个父模型等权。事后上界统计强制选 A 或 B 至少一种正确的图像，分别计算共用 BN 和分掩码 BN。 |
+| `routing` | [从头训练的门控模型](../routing/reference/compact/test.npz)对同一张测试图有两种强制选组结果。逐图复算原门控、象限均值重建规则和等频置换期望，再与[选组统计](../routing/reference/tables/reconstruction_policy.csv)核对。仅在两种选法中恰有一种正确时，选组才会改变分类正误。 |
+| `two_channel_example` | 枚举 $a\in\{1,3\}$、$c\in\{-1,1\}$ 的四种等概率组合，令 $b=a+0.1c$。关闭第二通道的跳连后，固定分支为 $(0,-a)$ 时第二输出为零。令分支改为 $(0,b-a)$ 可恢复原输出。若固定原分支并作范数匹配，第一输出变为 $\sqrt{a^2+b^2}$，本例中四种取值互异。这一构造不涉及训练。 |
+
+#### 固定两套候选预测后，选组还差多少
+
+在每个种子的 10,000 张测试图中，记两组选法均正确的张数为 $B$，恰有一组正确的张数为 $D$，配对恒等模型判对的张数为 $I$。固定两套候选预测，要追平恒等模型，须在 $D$ 张图中选对 $I-B$ 张。该门槛由测试标签事后计算，不能据此推断输入一定包含足够的选择线索。
+
+| 种子 | 恰有一组正确 | 门控选对 | 追平所需 | 实际条件选对率 | 所需条件选对率 | 尚差张数 |
+|---|---:|---:|---:|---:|---:|---:|
+| 23 | 519 | 343 | 387 | 66.09% | 74.57% | 44 |
+| 41 | 429 | 275 | 305 | 64.10% | 71.10% | 30 |
+| 67 | 479 | 299 | 364 | 62.42% | 75.99% | 65 |
+
+`routing.by_seed` 记录原始计数。重建规则、原门控的条件选对率分别为 50.15%、64.20%，先按种子求比例再等权平均。门控相对重建规则的全测试集增益为 $(84+55+63)/(3\times10000)\times100$，约 0.67 个百分点。门控相对等频置换期望的增益为 0.62 个百分点，相对独立训练的恒等模型则低 0.46 个百分点。
+
+还可以按两种选法的正误是否相同分解门控与恒等模型的差距。以全部测试图为分母，恰有一组正确的图像贡献 −0.257 个百分点，两组同对或同错的图像贡献 −0.207 个百分点。合计为 −0.463 个百分点，各项独立舍入。这一分解只描述既有预测。对两组正误相同的图像，切换门值无法改变正误，但不能由此判断训练为何产生差距。
 
 ## 1　只用 CPU 复算
 
@@ -98,7 +124,7 @@ python followups.py figures --reference
 
 ## 2　从零训练
 
-推荐打开 [Colab 笔记本](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.2.0/notebooks/Colab.ipynb)。默认先绘制论文图表并进行核验。只看论文图表时，执行前两个代码单元即可。完整训练需选择合适的 GPU，勾选 `TRAIN`，需要分层冻结时再勾选 `FREEZING`。勾选 `FOLLOWUPS` 追加冻结选组、分支 BN、端到端训练和去相关续训。三个开关均选中即可重训全文实验。仅核对原始统计量时无需申请 GPU。
+推荐打开 [Colab 笔记本](https://colab.research.google.com/github/liqingchao456789-ui/Rethinking-Residual-Connections/blob/v1.2.1/notebooks/Colab.ipynb)。默认先绘制论文图表并进行核验。只看论文图表时，执行前两个代码单元即可。完整训练需选择合适的 GPU，勾选 `TRAIN`，需要分层冻结时再勾选 `FREEZING`。勾选 `FOLLOWUPS` 追加冻结选组、分支 BN、端到端训练和去相关续训。三个开关均选中即可重训全文实验。仅核对原始统计量时无需申请 GPU。
 
 命令行也可独立运行。请保留与 CUDA 配套的 PyTorch，先确认设备。
 

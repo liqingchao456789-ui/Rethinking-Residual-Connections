@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
 
-from . import draw, figures, tables
+from . import diagnostics, draw, figures, tables
 from .compare import validate
 from .records import USED
 
@@ -28,6 +28,7 @@ def build(destination: Path, docx: Path | None, portable: bool):
             for render in (figures.fig1, figures.fig2, figures.fig3, figures.fig4, figures.fig5):
                 render()
             cells = tables.export(folder)
+            details = diagnostics.compute()
             stats = validate(folder, draw.LABELS, draw.GRAPHICS, cells, docx)
         except (BadZipFile, ParseError, ValueError, KeyError) as exc:
             raise SystemExit(f"Paper check failed: {exc}") from exc
@@ -36,9 +37,10 @@ def build(destination: Path, docx: Path | None, portable: bool):
             "compared_docx": bool(docx),
             "inputs": dict(sorted(USED.items())),
             "results": stats,
+            "diagnostics": details,
         }
         (folder / "checks.json").write_text(
-            json.dumps(audit, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            json.dumps(audit, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8"
         )
         for entry in sorted(folder.iterdir()):
             entry.replace(destination / entry.name)
